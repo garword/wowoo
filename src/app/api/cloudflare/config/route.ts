@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 
+// Prevent static generation - this route needs database at runtime
+export const dynamic = 'force-dynamic';
+
 // GET - Ambil konfigurasi API
 export async function GET() {
   try {

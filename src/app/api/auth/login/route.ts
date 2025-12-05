@@ -4,6 +4,9 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { serialize } from "cookie";
 
+// Prevent static generation - this route needs database at runtime
+export const dynamic = 'force-dynamic';
+
 // JWT Secret
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
 
@@ -15,7 +18,7 @@ const LOCKOUT_DURATION = 15 * 60 * 1000; // 15 minutes
 // Input validation
 function validateInput(username: string, password: string): { isValid: boolean; errors: string[] } {
   const errors: string[] = [];
-  
+
   if (!username || username.length < 3) {
     errors.push("Username minimal 3 karakter");
   }
@@ -25,7 +28,7 @@ function validateInput(username: string, password: string): { isValid: boolean; 
   if (!/^[A-Za-z0-9_]+$/.test(username)) {
     errors.push("Username hanya boleh huruf dan angka");
   }
-  
+
   if (!password || password.length < 8) {
     errors.push("Password minimal 8 karakter");
   }
@@ -35,7 +38,7 @@ function validateInput(username: string, password: string): { isValid: boolean; 
   if (!password.match(/[A-Z]/) || !password.match(/[a-z]/) || !password.match(/[0-9]/)) {
     errors.push("Password harus mengandung: huruf besar, angka, dan spesial");
   }
-  
+
   return {
     isValid: errors.length === 0,
     errors
@@ -52,12 +55,12 @@ export async function POST(request: NextRequest) {
 
     // Check rate limiting
     const userAttempts = loginAttempts.get(clientIP) || { count: 0, lastAttempt: 0 };
-    
+
     // Check if user is locked out
     if (userAttempts.count >= MAX_ATTEMPTS && (now - userAttempts.lastAttempt) < LOCKOUT_DURATION) {
       return NextResponse.json(
-        { 
-          success: false, 
+        {
+          success: false,
           error: `Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil((LOCKOUT_DURATION - (now - userAttempts.lastAttempt)) / 60000)} menit.`,
           lockoutTime: Math.ceil((LOCKOUT_DURATION - (now - userAttempts.lastAttempt)) / 60000)
         },
@@ -72,10 +75,10 @@ export async function POST(request: NextRequest) {
         count: userAttempts.count + 1,
         lastAttempt: now
       });
-      
+
       return NextResponse.json(
-        { 
-          success: false, 
+        {
+          success: false,
           error: validation.errors.join(', '),
           remainingAttempts: MAX_ATTEMPTS - userAttempts.count
         },
@@ -95,7 +98,7 @@ export async function POST(request: NextRequest) {
         count: userAttempts.count + 1,
         lastAttempt: now
       });
-      
+
       return NextResponse.json(
         { success: false, error: "Username atau password salah" },
         { status: 401 }
@@ -109,7 +112,7 @@ export async function POST(request: NextRequest) {
         count: userAttempts.count + 1,
         lastAttempt: now
       });
-      
+
       return NextResponse.json(
         { success: false, error: "Username atau password salah" },
         { status: 401 }
@@ -129,15 +132,15 @@ export async function POST(request: NextRequest) {
 
     // Generate JWT token
     const token = jwt.sign(
-      { 
-        userId: user.id, 
+      {
+        userId: user.id,
         username: user.username,
         rememberMe: rememberMe || false,
         ip: clientIP,
         timestamp: now
       },
       JWT_SECRET,
-      { 
+      {
         expiresIn: rememberMe ? '1d' : '1h'
       }
     );
@@ -151,7 +154,7 @@ export async function POST(request: NextRequest) {
     };
 
     let cookieValue = `auth_token=${token}`;
-    
+
     if (rememberMe) {
       const expires = new Date();
       expires.setDate(expires.getDate() + 1);
@@ -159,7 +162,7 @@ export async function POST(request: NextRequest) {
     } else {
       cookieValue += `; Max-Age=3600`;
     }
-    
+
     const cookie = serialize('auth_token', token, cookieOptions);
 
     // Prepare user data for response
@@ -181,9 +184,9 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Login error:", error);
     return NextResponse.json(
-      { 
-        success: false, 
-        error: "Terjadi kesalahan server" 
+      {
+        success: false,
+        error: "Terjadi kesalahan server"
       },
       { status: 500 }
     );

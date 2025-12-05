@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 
+// Prevent static generation - this route needs database at runtime
+export const dynamic = 'force-dynamic';
+
 // GET - Fetch statistics
 export async function GET() {
     try {

@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabase, supabaseAdmin, getSystemSetting, updateSystemSettingAdmin } from '@/lib/supabase'
 
+// Prevent static generation - this route needs database at runtime
+export const dynamic = 'force-dynamic';
+
 // GET - Mendapatkan semua system settings
 export async function GET() {
   try {

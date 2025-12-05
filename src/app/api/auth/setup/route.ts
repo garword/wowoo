@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
 
+// Prevent static generation - this route needs database at runtime
+export const dynamic = 'force-dynamic';
+
 // Generate random salt for password hashing
 function generateSalt(): string {
   const array = new Uint8Array(16);

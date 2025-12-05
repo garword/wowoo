@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCloudflareConfig } from '@/lib/cloudflare-api';
 
+// Prevent static generation - this route needs database at runtime
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     const config = await getCloudflareConfig();
@@ -29,7 +32,7 @@ export async function GET() {
     }
 
     const data = await response.json();
-    
+
     return NextResponse.json({
       success: true,
       zones: data.result || []

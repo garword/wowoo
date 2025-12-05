@@ -1,0 +1,43 @@
+# Environment Variables Template untuk Vercel Deployment
+
+# ============================================
+# SUPABASE CONFIGURATION (REQUIRED)
+# ============================================
+# Dapatkan dari Supabase Dashboard > Project Settings > API
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+
+# ============================================
+# DATABASE CONFIGURATION
+# ============================================
+# Untuk Supabase, gunakan connection string dari Supabase Dashboard
+# Format: postgresql://postgres:[PASSWORD]@[HOST]:[PORT]/postgres
+DATABASE_URL=your_supabase_database_url
+
+# ============================================
+# CLOUDFLARE CONFIGURATION (OPTIONAL)
+# ============================================
+# Jika ingin menyimpan konfigurasi Cloudflare sebagai environment variable
+# Jika tidak diisi, user bisa input via UI dashboard
+CLOUDFLARE_API_TOKEN=
+CLOUDFLARE_ACCOUNT_ID=
+CLOUDFLARE_ZONE_ID=
+
+# ============================================
+# APPLICATION CONFIGURATION
+# ============================================
+NODE_ENV=production
+NEXT_PUBLIC_APP_URL=https://your-app-url.vercel.app
+
+# ============================================
+# NOTES
+# ============================================
+# 1. Jangan commit file .env atau .env.local ke Git
+# 2. Di Vercel, set semua environment variables di Project Settings > Environment Variables
+# 3. Untuk Supabase:
+#    - NEXT_PUBLIC_* variables akan di-expose ke browser (aman untuk anon key)
+#    - SUPABASE_SERVICE_ROLE_KEY hanya untuk server-side (jangan expose ke browser)
+# 4. DATABASE_URL harus menggunakan connection pooling untuk Vercel:
+#    - Gunakan Supabase connection pooling URL (port 6543)
+#    - Format: postgresql://postgres.xxx:password@xxx.supabase.co:6543/postgres

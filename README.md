@@ -284,6 +284,18 @@ DATABASE_URL="file:./db/custom.db"
 NODE_ENV="production"
 ```
 
+### 🌐 Deploy ke Vercel (Recommended)
+
+Untuk deployment ke Vercel dengan Supabase database, lihat panduan lengkap di:
+
+**📖 [VERCEL-DEPLOYMENT.md](./VERCEL-DEPLOYMENT.md)**
+
+Quick steps:
+1. Setup Supabase project dan database
+2. Import repository ke Vercel
+3. Configure environment variables
+4. Deploy!
+
 ### Security Notes
 - API Token disimpan sebagai environment variable
 - Tidak ada hardcoded credentials
